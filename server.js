@@ -11,7 +11,8 @@ app.use(express.json());
 const personalInfo = {
   name: "Jashley Rain Flores",
   age: 20,
-  about: "Hi! I’m a 3rd-year student at Pampanga State University, passionate about technology and creative problem-solving. I’m an aspiring web developer with a keen interest in building modern and user-friendly websites. I enjoy learning new programming skills, exploring web design trends, and turning ideas into functional digital experiences."
+  about:
+    "Hi! I’m a 3rd-year student at Pampanga State University, passionate about technology and creative problem-solving. I’m an aspiring web developer with a keen interest in building modern and user-friendly websites. I enjoy learning new programming skills, exploring web design trends, and turning ideas into functional digital experiences."
 };
 
 // Helper to check if message is personal
@@ -23,18 +24,19 @@ function checkPersonal(message) {
   return null;
 }
 
+// Chat endpoint
 app.post("/chat", async (req, res) => {
   const userMessage = req.body.message || "";
 
   try {
-    // If user says hi or hello
+    // Greet user
     if (/hi|hello|hey|greetings/i.test(userMessage)) {
       return res.json({
         reply: "Hi 👋 Welcome! Ask me any IT-related question or something about me."
       });
     }
 
-    // Check if personal question
+    // Personal question
     const personal = checkPersonal(userMessage);
     if (personal) {
       let reply = "";
@@ -45,7 +47,7 @@ app.post("/chat", async (req, res) => {
       return res.json({ reply });
     }
 
-    // For IT-related questions, send to Gemini
+    // IT / other questions: send to Gemini
     const response = await axios.post(
       "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent",
       {
@@ -74,6 +76,8 @@ app.post("/chat", async (req, res) => {
   }
 });
 
-app.listen(5000, () => {
-  console.log("Backend running at http://localhost:5000");
+// Bind to Render's PORT or default 5000
+const PORT = process.env.PORT || 5000;
+app.listen(PORT, () => {
+  console.log(`Backend running on port ${PORT}`);
 });
